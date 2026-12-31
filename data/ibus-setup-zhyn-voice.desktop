@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Zhyn Voice Preferences
+Comment=Configure Zhyn Voice profiles, API tokens, and feedback
+Exec=/usr/bin/zhyn-voice-ime-settings
+Icon=zhyn-voice-ime
+Terminal=false
+Type=Application
+StartupNotify=true
+StartupWMClass=org.zhynai.VoiceIme.Settings
+Categories=Settings;
+NoDisplay=true

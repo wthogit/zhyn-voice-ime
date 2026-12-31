@@ -1,0 +1,93 @@
+.TH ZHYN-VOICE-IME-SETTINGS 1 "2026-12-31" "zhyn-voice-ime 0.9.2" "User Commands"
+.SH NAME
+zhyn-voice-ime-settings \- graphical preferences for Zhyn Voice
+.SH SYNOPSIS
+.B zhyn-voice-ime-settings
+.SH DESCRIPTION
+.B zhyn-voice-ime-settings
+opens the GTK4/libadwaita Preferences window for the Zhyn Voice IBus engine.
+It is normally launched from GNOME Settings (Keyboard \(-> Input Sources \(->
+Zhyn Voice \(-> Preferences) or from IBus's own Preferences action. It can also
+be started directly.
+.PP
+The window manages named speech-to-text profiles and the active profile,
+multiple named API tokens stored in GNOME Keyring, trigger mode and key,
+audio input and speech-detection thresholds, preedit/sound/notification
+feedback settings, and diagnostic logging. A Restart IBus action reloads the
+engine. The application invokes
+.BR zhyn-voice-ime (1)
+for validation and changes; it does not edit the configuration directly.
+Tokens are read through a hidden field and passed to the CLI on standard input,
+so they are never displayed by the window.
+.PP
+The API Tokens section lists stored token names, including unused tokens, and
+offers actions to add a token, replace a token value, and remove an unused
+token. Profile forms select an API token by name.
+.PP
+Each profile stores a user-chosen provider name separately from its model ID.
+The provider field is an editable label. A request-adapter selector chooses
+between the default OpenRouter-style JSON adapter
+.RB ( openai_audio_json )
+and the OpenAI-compatible multipart adapter
+.RB ( openai_audio_multipart ),
+which is used by OpenAI-compatible transcription services. The model is an STT model
+identifier such as
+.B microsoft/mai-transcribe-2.5
+or
+.BR qwen/qwen3-asr-1.7b .
+For a multipart service, the model comes from that service, for example
+.IR transcription-model .
+The multipart adapter has no built-in provider, base URL, model, or credential
+values, so those fields must be supplied.
+.PP
+When the active OpenRouter JSON profile has no stored API token and
+.B ZHYN_VOICE_API_KEY
+is not set, an
+.B OpenRouter quick start
+group asks only for an OpenRouter API key. Each profile row also has a
+.B Test
+action. A test sends the built-in test utterance through the profile and
+reports the transcript or error; it makes one real provider request that may
+incur usage charges and shows a confirmation before running.
+.PP
+The
+.B Audio
+group lists non-monitor PulseAudio/PipeWire input devices and sets the silence
+threshold, minimum speech duration, and maximum recording length. The
+.B Diagnostics
+page selects the engine log level (Errors only, Info, or Debug details), exposes
+off-by-default audio-capture and transcript-logging toggles, shows engine-log
+and debug-audio paths/sizes, and clears engine logs or saved debug WAVs.
+.SH FILES
+.TP
+.I /usr/share/applications/ibus-setup-zhyn-voice.desktop
+GNOME's per-engine Preferences hook.
+.TP
+.I /usr/share/icons/hicolor/scalable/apps/zhyn-voice-ime.svg
+The bundled application icon used by the desktop hook and IBus engine.
+.TP
+.I /usr/share/ibus/component/zhyn-voice-ime.xml
+IBus engine descriptor. Its
+.B <setup>
+field also points at this program.
+.TP
+.I ~/.config/zhyn-voice-ime/config.toml
+User configuration modified through the CLI.
+.SH NOTES
+Profile, audio, debug, and feedback changes take effect after restarting IBus; use the
+window's Restart IBus action or run
+.B ibus restart
+manually.
+.PP
+If the active icon theme is missing standard icons used by GTK or libadwaita,
+this program falls back to the Adwaita icon theme for its own window so
+controls do not show image-missing placeholders. The desktop icon-theme
+preference is not changed.
+.PP
+The API Tokens section lists all stored credentials, including unused tokens.
+Unused tokens can be removed there or through
+.B zhyn-voice-ime credential remove ID.
+.SH SEE ALSO
+.BR ibus (1),
+.BR zhyn-voice-ime (1),
+.I ~/.config/zhyn-voice-ime/config.toml

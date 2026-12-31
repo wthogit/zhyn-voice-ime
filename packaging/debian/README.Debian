@@ -1,0 +1,106 @@
+Zhyn Voice for Debian
+=====================
+
+After installing this package:
+
+  1. As your desktop user, run:
+
+       zhyn-voice-ime setup
+
+     and enter the active profile's API token. This creates or migrates the profile
+     configuration and stores the token in GNOME Keyring for the active
+     profile's credential. The key is not stored in the package or your home
+     config. Skip this step if the key is already configured. Alternatively,
+     open Preferences and use the OpenRouter quick start when the active
+     OpenRouter JSON profile has no stored token and ZHYN_VOICE_API_KEY is
+     unset; it asks only for the API key.
+
+  2. Refresh and restart IBus:
+
+       ibus write-cache
+       ibus restart
+
+  3. Add "Zhyn Voice" under Settings -> Keyboard -> Input Sources, then select
+     it with Super+Space. Hold F9 while speaking and release to transcribe.
+
+The package refreshes the system IBus registry. The user's running IBus
+daemon may still need the `ibus write-cache` and `ibus restart` commands above.
+
+Profiles and credentials
+------------------------
+
+The CLI manages one active STT profile at a time. A profile holds the
+provider name (a user-chosen label such as `OpenRouter` or `Microsoft`),
+request adapter (`openai_audio_json` by default for OpenRouter-style JSON, or
+`openai_audio_multipart` for OpenAI-compatible multipart services), endpoint,
+model (the STT model slug), language policy, credential ID, and timeout:
+
+  zhyn-voice-ime profile list
+  zhyn-voice-ime profile add cantonese --language yue
+  zhyn-voice-ime profile edit cantonese --timeout-s 20
+  zhyn-voice-ime profile test cantonese
+  zhyn-voice-ime profile use cantonese
+  zhyn-voice-ime credential set qwen3_flash
+
+`profile test` sends the built-in test utterance and makes one real STT
+request that may incur usage charges; it never inserts text.
+
+Profiles can share a credential ID; the token is stored once in GNOME
+Keyring. The Preferences window can add multiple named API tokens, replace
+their values, remove unused tokens, and select a token for each profile. Run
+`zhyn-voice-ime help` for all profile options. The active profile takes effect
+after an IBus restart. Only one profile is active at a time.
+
+Preferences window
+------------------
+
+Open GNOME Settings -> Keyboard -> Input Sources -> Zhyn Voice -> Preferences,
+use the IBus Preferences action, or run:
+
+  zhyn-voice-ime-settings
+
+The window manages profiles, active selection, API tokens, guided OpenRouter
+setup, profile tests, trigger mode/key, audio input and speech thresholds,
+feedback, and diagnostics. It uses the same CLI and GNOME Keyring logic.
+Restart IBus from the window after making changes. The Preferences application needs
+python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, and librsvg2-common, which
+are package dependencies.
+
+Transcription progress cue
+--------------------------
+
+While a slow STT request is pending, the focused text field can show an
+inline `Transcribing…` preedit label. It is cleared before the transcript is
+committed. Disable it in ~/.config/zhyn-voice-ime/config.toml with:
+
+  [feedback]
+  preedit_progress = false
+
+Qt6 applications on GNOME Wayland
+--------------------------------
+
+If Okular or another Qt6 application leaves F9 as an ordinary key or fails to
+insert the text, set QT_IM_MODULES=wayland while keeping the legacy
+QT_IM_MODULE=ibus for Qt5 applications. For a per-user persistent setting:
+
+  mkdir -p ~/.config/environment.d
+  printf 'QT_IM_MODULES=wayland\n' \
+    > ~/.config/environment.d/90-qt-wayland-im.conf
+
+Then log out and back in. Do not set QT_IM_MODULES="wayland;ibus" for this
+engine on Qt 6.8.2: the IBus fallback can make the engine commit while the
+application drops the text.
+
+Configuration and logs
+----------------------
+
+  Config: ~/.config/zhyn-voice-ime/config.toml
+  Log:    ~/.local/state/zhyn-voice-ime/engine.log
+
+The engine log rotates at 1 MiB and keeps one previous file. The Diagnostics
+page in Preferences can clear the logs and saved debug WAVs; CLI equivalents
+are `zhyn-voice-ime logs show`, `logs clear`, and `logs clear --audio|--all`.
+Audio inputs are listed with `zhyn-voice-ime audio sources`.
+
+The API key and per-user config are intentionally not removed when the
+package is uninstalled.

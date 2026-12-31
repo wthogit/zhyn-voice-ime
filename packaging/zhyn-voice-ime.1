@@ -1,0 +1,247 @@
+.TH ZHYN-VOICE-IME 1 "2026-12-31" "zhyn-voice-ime 0.9.2" "User Commands"
+.SH NAME
+zhyn-voice-ime \- configure and inspect the Zhyn Voice IBus input method
+.SH SYNOPSIS
+.B zhyn-voice-ime
+.I COMMAND
+[
+.I OPTIONS
+]
+.SH DESCRIPTION
+.B zhyn-voice-ime
+is the command-line companion for the Zhyn Voice IBus engine. The engine
+itself is started by IBus. This command creates or migrates the configuration,
+manages named speech-to-text profiles and reusable GNOME Keyring credentials,
+stores API tokens, configures trigger, feedback, audio, and debug settings, and reports
+installation and runtime status. It can also test a profile against its
+provider, enumerate audio inputs, and manage diagnostic logs. During a slow
+transcription the engine can show an inline \fBTranscribing...\fR preedit label. A separate
+.B zhyn-voice-ime-settings
+program provides the graphical Preferences window.
+.PP
+A profile's provider is a user-chosen display name for the platform serving
+the model, for example OpenRouter or Microsoft. The request adapter is stored
+separately. The default adapter is
+.B openai_audio_json
+(OpenRouter-style base64 JSON). The additional
+.B openai_audio_multipart
+adapter sends OpenAI-compatible multipart transcription requests, for example
+to an OpenAI-compatible transcription service. The model is selected with
+.BR \-\-model .
+Profiles from before 0.6.0 had no adapter field and are migrated to provider
+name OpenRouter and adapter
+.BR openai_audio_json .
+The legacy adapter ID
+.B openrouter
+is accepted as an alias for
+.BR openai_audio_json .
+.SH COMMANDS
+.TP
+.B setup
+Create or migrate the profile-format configuration, prompt for the active
+profile's API token without echoing it, and store it in GNOME Keyring under the
+service
+.B zhyn-voice-ime
+and the active profile's credential ID (default:
+.BR qwen3_flash ).
+.TP
+.B profile list [\-\-json]
+List all profiles, marking the active one. Each entry shows the provider
+name, adapter, model, language, credential ID, timeout, and endpoint.
+.B \-\-json
+prints the machine-readable state used by the Preferences window.
+.TP
+.B profile show [NAME]
+Show the named profile, or the active profile if no name is given, including
+the provider name, adapter, credential ID, and the API-key source.
+.TP
+.B profile test [NAME] [\-\-json]
+Validate the named profile (or the active profile) and send the built-in
+English test utterance through its adapter, endpoint, model, language, and token. Print
+the transcript and elapsed time. This makes one real STT request that may
+incur API usage charges; it does not activate the profile or insert text.
+Tokens are never printed.
+.TP
+.B profile add NAME [OPTIONS]
+Add a profile. With no options and a terminal on standard input, run an
+interactive wizard. Tokens are never accepted as command-line arguments.
+.TP
+.B profile edit NAME [OPTIONS]
+Edit a profile. With no options and a terminal on standard input, prompt for
+each field. Existing profile values are the defaults.
+.TP
+.B profile use NAME
+Select the active profile. Restart IBus so the engine reloads the profile.
+.TP
+.B profile remove NAME
+Remove an inactive profile. Removing the active profile is refused; switch to
+another profile first. Credentials are not removed with a profile.
+.TP
+.B audio sources [\-\-json]
+Enumerate non-monitor PulseAudio/PipeWire input sources and report the
+configured source. The JSON form includes a schema version, default source,
+configured source, and source names/descriptions.
+.TP
+.B credential set ID
+Read an API token from a hidden prompt, or from standard input when it is not
+a terminal, and store it in GNOME Keyring under the credential ID. The token
+is not printed.
+.TP
+.B credential remove ID
+Remove an unreferenced credential. If a profile still uses the credential, the
+command refuses and lists those profiles.
+.TP
+.B logs show [\-\-json]
+Report the engine-log path and size, retained rotation, debug-audio directory,
+file count/bytes, and the rotation limit. The engine log rotates at 1 MiB and
+keeps one previous file.
+.TP
+.B logs clear [\-\-audio|\-\-all]
+Without options, remove the engine log and its retained previous file.
+Alternatively with \fB\-\-audio\fR remove saved debug WAVs, or with
+\fB\-\-all\fR remove both. Configuration and API tokens are not changed.
+.TP
+.B settings show [\-\-json]
+Show trigger mode/key, feedback, audio, and debug settings. With
+.B --json
+the output includes schema version, config path, trigger settings, and
+preedit/sound/notification booleans, audio fields, and debug fields.
+.TP
+.B settings set [\-\-trigger-mode hold|toggle] [\-\-trigger-key F1..F12] [\-\-sounds BOOL] [\-\-notifications BOOL] [\-\-preedit-progress BOOL] [\-\-audio-source NAME] [\-\-silence-threshold-db DB] [\-\-min-speech-ms MS] [\-\-max-recording-s SECONDS] [\-\-save-audio BOOL] [\-\-log-transcripts BOOL] [\-\-log-level error|info|debug]
+Change trigger, feedback, audio, or debug settings. At least one option is
+required. The audio source may be \fBdefault\fR to return to the system
+default. Boolean values accept true/false, yes/no, on/off, or 1/0.
+.TP
+.B doctor
+Print the config and log paths, active profile, trigger mode and key, selected
+audio source, log level, provider name, adapter, endpoint, model, language,
+credential, API-key source, runtime readiness, and whether the IBus engine is
+registered.
+.TP
+.B version
+Print the program version.
+.TP
+.B help
+Print a short usage summary.
+.SH JSON OUTPUT
+.B profile list \-\-json
+prints schema version 5 with the config path, whether it exists, environment
+override state, active profile, profile fields, credential source
+(environment/keyring/missing), adapter metadata, and a credential inventory
+(token names, stored state, and user profiles). Token values and environment
+values are never included.
+.B settings show \-\-json
+prints the trigger mode/key, feedback booleans, audio fields, and debug fields
+using the same schema version.
+.B profile test \-\-json
+prints the tested profile metadata, API-key source (environment or keyring),
+elapsed time, and transcript; token values are never included.
+.B logs show \-\-json
+prints paths, sizes, debug-audio counts, and the rotation limit. The
+Preferences application consumes these JSON outputs.
+.SH PROFILE OPTIONS
+.TP
+.B \-\-adapter ID
+Request adapter ID: \fBopenai_audio_json\fR (default) or
+\fBopenai_audio_multipart\fR. The old ID \fBopenrouter\fR is accepted as an
+alias for \fBopenai_audio_json\fR. The multipart adapter has no built-in
+provider, endpoint, model, or credential defaults.
+.TP
+.B \-\-provider NAME
+User-chosen display name for the platform serving the model. The name is stored
+with the profile and does not select the request protocol.
+.TP
+.B \-\-base-url URL
+Override the STT API endpoint. The base URL must follow the selected adapter's
+request contract and use HTTPS, except that plain HTTP is allowed for loopback
+test endpoints (localhost, 127.0.0.1, or ::1). Both current adapters append
+.BR /audio/transcriptions .
+.TP
+.B \-\-model MODEL
+STT model ID for the endpoint, for example
+.B microsoft/mai-transcribe-2.5
+or
+.BR qwen/qwen3-asr-1.7b .
+.TP
+.B \-\-language CODE
+Recognition language: \fBauto\fR or a code such as \fByue\fR, \fBzh\fR,
+\fBen\fR, or \fBja\fR. Availability depends on the request adapter and model.
+.TP
+.B \-\-credential ID
+GNOME Keyring credential ID. Profiles may share a credential ID; new profiles
+default to the adapter's initial credential ID when one exists
+(.BR qwen3_flash
+for \fBopenai_audio_json\fR).
+.TP
+.B \-\-timeout-s SECONDS
+STT request timeout. \fB\-\-timeout\fR is accepted as an alias.
+.SH FILES
+.TP
+.I ~/.config/zhyn-voice-ime/config.toml
+User configuration. It contains
+.B [stt] active_profile
+and one
+.B [stt.profiles.NAME]
+table per profile. Profiles store a user-facing
+.B provider
+name and a request
+.B adapter
+(.B openai_audio_json
+by default, also
+.BR openai_audio_multipart ).
+API tokens are not stored in this file. A legacy flat
+.B [stt]
+configuration is loaded as the \fBdefault\fR profile and rewritten in profile
+form on the next save.
+.TP
+.I ~/.local/state/zhyn-voice-ime/engine.log
+Engine diagnostics log. It records lifecycle events and cloud request timing;
+at the debug log level it adds trigger/focus/preedit events and audio levels.
+It rotates at 1 MiB to
+.IR engine.log.1 .
+Each capture records the configured audio source and the effective device name
+and description at Info or Debug level.
+Transcript text and WAV files are stored only when the corresponding debug
+settings are enabled.
+.TP
+.I ~/.local/state/zhyn-voice-ime/debug/
+Optional debug WAV output.
+.TP
+.I /usr/libexec/zhyn-voice-ime-engine
+The IBus engine executable.
+.TP
+.I /usr/bin/zhyn-voice-ime-settings
+The GTK4/libadwaita Preferences application.
+.TP
+.I /usr/share/applications/ibus-setup-zhyn-voice.desktop
+GNOME's per-engine Preferences hook.
+.TP
+.I /usr/share/ibus/component/zhyn-voice-ime.xml
+IBus component descriptor.
+.SH ENVIRONMENT
+.TP
+.B ZHYN_VOICE_API_KEY
+Optional environment override for the STT API key. If set and non-empty, it
+takes precedence over GNOME Keyring for the active profile.
+.SH NOTES
+Profiles, configuration, and the active API credential are read when the
+engine process starts. Run
+.B ibus restart
+after changing them. One profile is active at a time.
+.PP
+The Preferences window manages profiles, API tokens, guided OpenRouter setup,
+profile tests, trigger mode/key, audio input and thresholds, feedback, and
+debug logging/diagnostic clearing. It calls this command rather than editing
+the config directly, and includes a Restart IBus action.
+.PP
+The inline transcription cue appears after a 250 ms grace period while STT is
+pending and is cleared before the final commit. To disable it, set
+.B preedit_progress = false
+in the
+.B [feedback]
+table of
+.IR ~/.config/zhyn-voice-ime/config.toml .
+.SH SEE ALSO
+.BR ibus (1),
+.BR zhyn-voice-ime-settings (1),
+.I ~/.config/zhyn-voice-ime/config.toml

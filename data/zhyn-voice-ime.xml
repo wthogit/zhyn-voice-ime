@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.zhynai.VoiceIme</name>
+  <description>Zhyn Voice Input Method</description>
+  <exec>/usr/libexec/zhyn-voice-ime-engine --ibus</exec>
+  <version>0.9.2</version>
+  <author>Ho Wai Tung</author>
+  <license>MIT</license>
+  <homepage>https://github.com/wthogit/zhyn-voice-ime</homepage>
+  <textdomain>zhyn-voice-ime</textdomain>
+
+  <engines>
+    <engine>
+      <name>zhyn-voice</name>
+      <language>zh</language>
+      <license>MIT</license>
+      <author>Ho Wai Tung</author>
+      <layout>us</layout>
+      <longname>Zhyn Voice</longname>
+      <description>Cloud speech-to-text voice input</description>
+      <icon>zhyn-voice-ime</icon>
+      <rank>50</rank>
+      <symbol>V</symbol>
+      <setup>/usr/bin/zhyn-voice-ime-settings</setup>
+    </engine>
+  </engines>
+</component>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Zhyn Voice application icon; part of zhyn-voice-ime, MIT licensed. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a9eff"/>
+      <stop offset="1" stop-color="#1c71d8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#background)"/>
+  <rect x="50" y="24" width="28" height="52" rx="14" fill="#ffffff"/>
+  <path d="M38 58v5c0 14.359 11.641 26 26 26s26-11.641 26-26v-5"
+        fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <path d="M64 89v15" fill="none" stroke="#ffffff" stroke-width="8"
+        stroke-linecap="round"/>
+  <path d="M45 104h38" fill="none" stroke="#ffffff" stroke-width="8"
+        stroke-linecap="round"/>
+</svg>
